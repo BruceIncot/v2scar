@@ -9,14 +9,9 @@
   },
   "policy": {
     "levels": {
-      "3": {
-        "handshake": 4,
-        "connIdle": 300,
-        "uplinkOnly": 2,
-        "downlinkOnly": 5,
+      "0": {
         "statsUserUplink": true,
-        "statsUserDownlink": true,
-        "bufferSize": 10240
+        "statsUserDownlink": true
       }
     },
     "system": {
@@ -24,47 +19,44 @@
       "statsInboundDownlink": true
     }
   },
-  "inbound": {
-    "port": 10086,
-    "protocol": "vmess",
-    "settings": {
-      "clients": []
+  "inbounds": [
+    {
+      "tag": "proxy",
+      "port": 10086,
+      "protocol": "vmess",
+      "listen": "0.0.0.0",
+      "settings": {
+        "clients": []
+      }
     },
-    "streamSettings": {
-      "network": "tcp"
-    },
-    "tag": "proxy"
-  },
-  "inboundDetour": [
     {
       "listen": "0.0.0.0",
       "port": 8080,
       "protocol": "dokodemo-door",
       "settings": {
-        "address": "0.0.0.0"
+        "address": "127.0.0.1"
       },
       "tag": "api"
     }
   ],
-  "log": {
-    "loglevel": "debug"
-  },
-  "outbound": {
-    "protocol": "freedom",
-    "settings": {}
-  },
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "settings": {}
+    }
+  ],
   "routing": {
-    "settings": {
-      "rules": [
-        {
-          "inboundTag": [
-            "api"
-          ],
-          "outboundTag": "api",
-          "type": "field"
-        }
-      ]
-    },
-    "strategy": "rules"
+    "rules": [
+      {
+        "inboundTag": [
+          "api"
+        ],
+        "outboundTag": "api",
+        "type": "field"
+      }
+    ]
+  },
+  "log": {
+    "loglevel": "warning"
   }
 }
