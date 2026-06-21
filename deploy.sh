@@ -13,7 +13,7 @@ if [ ! -f .env ]; then
     cp .env.sample .env
     echo ""
     echo "⚠️  请编辑 .env 文件，修改以下配置："
-    echo "    - API_ENDPOINT  (面板域名 + 节点ID + TOKEN)"
+    echo "    - V2SCAR_API_ENDPOINT  (面板域名 + 节点ID + TOKEN)"
     echo ""
     echo "编辑完成后再次运行 ./deploy.sh"
     exit 1
