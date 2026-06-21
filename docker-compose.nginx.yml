@@ -1,0 +1,40 @@
+version: "3.8"
+
+# Nginx + Let's Encrypt SSL 部署
+# 用法:
+#   1. 在 .env 中配置 NODE_DOMAIN 和 NODE_EMAIL
+#   2. docker compose -f docker-compose.yml -f docker-compose.nginx.yml up -d
+#   3. ./scripts/init-ssl.sh  申请证书
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: node-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    networks:
+      - node
+    depends_on:
+      - v2ray
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: node-certbot
+    restart: always
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --quiet; sleep 12h & wait $${!}; done;'"
+    networks:
+      - node
+
+networks:
+  node:
+    external: true

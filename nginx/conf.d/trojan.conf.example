@@ -1,0 +1,43 @@
+# Trojan over TLS（Nginx SNI 分流）
+# 用法:
+#   1. cp trojan.conf.example trojan.conf
+#   2. 把 node.yourdomain.com 换成你的节点域名
+#   3. 如果 Trojan 直接由 v2ray 处理 TLS，可不用此配置
+
+server {
+    listen 80;
+    server_name node.yourdomain.com;
+
+    # Let's Encrypt 验证
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name node.yourdomain.com;
+
+    ssl_certificate /etc/letsencrypt/live/node.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/node.yourdomain.com/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    # 伪装站点
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+    }
+}
+
+# 注意：Trojan 推荐由 v2ray/xray 直接监听 443 处理 TLS，
+# 如果要用 Nginx 分流，需要 stream 模块，配置更复杂。
+# 本模板只提供 HTTPS 伪装站点的反向代理。
